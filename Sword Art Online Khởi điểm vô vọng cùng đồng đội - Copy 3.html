@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Sword Art Online: Khởi điểm vô vọng cùng đồng đội</title>
+<style>
+  body {
+    margin: 0;
+    background: radial-gradient(circle, #0a0a0f, #000);
+    color: #00ffcc;
+    font-family: 'Courier New', monospace;
+    overflow: hidden;
+  }
+
+  /* Hiệu ứng "Link Start" */
+  #linkStart {
+    position: fixed;
+    inset: 0;
+    background: black;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    color: cyan;
+    font-size: 3em;
+    letter-spacing: 3px;
+    text-shadow: 0 0 15px #00ffff;
+    animation: pulse 1.5s infinite alternate;
+    z-index: 10;
+    cursor: pointer;
+  }
+  @keyframes pulse {
+    from { opacity: 0.6; }
+    to { opacity: 1; }
+  }
+
+  header {
+    text-align: center;
+    padding: 40px;
+    font-size: 1.8em;
+    text-shadow: 0 0 15px cyan;
+    animation: glow 2s infinite alternate;
+  }
+  @keyframes glow {
+    from { text-shadow: 0 0 10px cyan; }
+    to { text-shadow: 0 0 25px #00ffff; }
+  }
+
+  section {
+    max-width: 700px;
+    margin: auto;
+    padding: 20px;
+    line-height: 1.7;
+    text-align: justify;
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 10px;
+    box-shadow: 0 0 15px #00ffff33;
+    margin-bottom: 40px;
+  }
+
+  footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 0.9em;
+    opacity: 0.7;
+  }
+
+  .fade {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 1.5s ease;
+  }
+  .fade.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  #content { display: none; }
+
+  /* HUD – giao diện SAO */
+  #hud {
+    position: fixed;
+    top: 15px;
+    left: 20px;
+    color: cyan;
+    font-size: 14px;
+    background: rgba(0, 10, 10, 0.3);
+    border: 1px solid #00ffff55;
+    border-radius: 10px;
+    padding: 10px 20px;
+    box-shadow: 0 0 10px #00ffff33;
+    display: none;
+    backdrop-filter: blur(5px);
+  }
+
+  #hpBar {
+    width: 180px;
+    height: 15px;
+    background: #222;
+    border-radius: 10px;
+    margin-top: 5px;
+    overflow: hidden;
+    border: 1px solid #00ffff88;
+  }
+  #hp {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #00ff99, #00ccff);
+    transition: width 0.5s;
+  }
+
+  /* Mini radar */
+  #radar {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    width: 120px;
+    height: 120px;
+    border: 2px solid cyan;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,255,255,0.1) 0%, transparent 80%);
+    box-shadow: 0 0 20px #00ffff33;
+    display: none;
+    overflow: hidden;
+  }
+  .dot {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: #00ffff;
+    border-radius: 50%;
+  }
+
+  /* Hiệu ứng chữ khi HP giảm */
+  #damageText {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    color: red;
+    font-size: 2em;
+    text-shadow: 0 0 15px red;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.8);
+    transition: all 0.5s ease;
+    pointer-events: none;
+    z-index: 5;
+  }
+</style>
+</head>
+<body>
+
+<div id="linkStart">LINK<br>START</div>
+
+<audio id="bgm" loop>
+  <source src="https://files.catbox.moe/5r40yb.mp3" type="audio/mpeg">
+</audio>
+
+<!-- HUD -->
+<div id="hud">
+  <div><b>Kaito</b> – Level 12</div>
+  <div>HP:</div>
+  <div id="hpBar"><div id="hp"></div></div>
+</div>
+
+<!-- Mini Radar -->
+<div id="radar"></div>
+
+<div id="damageText">-10 HP</div>
+
+<!-- Nội dung -->
+<div id="content">
+  <header>Sword Art Online:<br>Khởi điểm vô vọng cùng đồng đội</header>
+
+  <section class="fade">
+    <h2>Chương 1 – Đăng nhập vào tuyệt vọng</h2>
+    <p>Ngày 6 tháng 11 năm 2022... Không ai có thể đăng xuất. Nếu chết trong game — bạn chết ngoài đời thật. Tôi — Kaito, chỉ có một thanh kiếm gỉ và vài người bạn: Rin, Toru và Arden. Chúng tôi chỉ muốn sống sót.</p>
+  </section>
+
+  <section class="fade">
+    <h2>Chương 2 – Khởi điểm vô vọng</h2>
+    <p>Bản đồ tầng 1 như thiên đường, nhưng là địa ngục ẩn dưới ánh sáng. Người chơi chết dần, niềm tin tan vỡ. Chúng tôi lập nhóm <b>Đồng Đội Ảo</b> — không để chiến thắng, mà để không chết cô đơn.</p>
+  </section>
+
+  <section class="fade">
+    <h2>Chương 3 – Ánh sáng trong màn đêm</h2>
+    <p>Toru bị thương nặng, nhưng chúng tôi không bỏ cuộc. Khi boss ngã xuống, tôi nhận ra: Hy vọng không bao giờ là ảo.</p>
+  </section>
+
+  <footer>© 2025 – Fanmade by Bang Nguyen</footer>
+</div>
+
+<script>
+  const linkScreen = document.getElementById('linkStart');
+  const bgm = document.getElementById('bgm');
+  const content = document.getElementById('content');
+  const hud = document.getElementById('hud');
+  const radar = document.getElementById('radar');
+  const sections = document.querySelectorAll('.fade');
+  const hp = document.getElementById('hp');
+  const dmg = document.getElementById('damageText');
+  let hpValue = 100;
+
+  linkScreen.addEventListener('click', () => {
+    linkScreen.style.transition = "opacity 2s ease";
+    linkScreen.style.opacity = 0;
+    setTimeout(() => {
+      linkScreen.remove();
+      bgm.play();
+      content.style.display = "block";
+      hud.style.display = "block";
+      radar.style.display = "block";
+      document.body.style.overflowY = "auto";
+      spawnDots();
+    }, 2000);
+  });
+
+  window.addEventListener('scroll', () => {
+    const triggerBottom = window.innerHeight * 0.9;
+    sections.forEach(sec => {
+      const top = sec.getBoundingClientRect().top;
+      if (top < triggerBottom) sec.classList.add('visible');
+    });
+
+    // Giảm HP khi cuộn (giả lập chiến đấu)
+    const newHp = 100 - Math.min(window.scrollY / 10, 90);
+    if (newHp < hpValue) takeDamage(hpValue - newHp);
+    hpValue = newHp;
+    hp.style.width = hpValue + "%";
+  });
+
+  function takeDamage(amount) {
+    dmg.textContent = `-${Math.round(amount)} HP`;
+    dmg.style.opacity = 1;
+    dmg.style.transform = "translate(-50%, -50%) scale(1.2)";
+    setTimeout(() => {
+      dmg.style.opacity = 0;
+      dmg.style.transform = "translate(-50%, -50%) scale(0.8)";
+    }, 600);
+  }
+
+  function spawnDots() {
+    for (let i = 0; i < 6; i++) {
+      const dot = document.createElement('div');
+      dot.classList.add('dot');
+      radar.appendChild(dot);
+      animateDot(dot);
+    }
+  }
+
+  function animateDot(dot) {
+    const radius = 50 + Math.random() * 10;
+    const speed = 0.5 + Math.random() * 0.5;
+    let angle = Math.random() * 360;
+    function move() {
+      angle += speed;
+      const x = 60 + radius * Math.cos(angle * Math.PI / 180);
+      const y = 60 + radius * Math.sin(angle * Math.PI / 180);
+      dot.style.left = x + 'px';
+      dot.style.top = y + 'px';
+      requestAnimationFrame(move);
+    }
+    move();
+  }
+</script>
+
+</body>
+</html>

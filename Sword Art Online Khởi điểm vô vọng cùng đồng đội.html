@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Sword Art Online: Khởi điểm vô vọng cùng đồng đội</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Courier New', monospace;
+      background: radial-gradient(circle, #0a0a0f, #000);
+      color: #00ffcc;
+      overflow-x: hidden;
+    }
+    header {
+      text-align: center;
+      padding: 40px;
+      font-size: 1.8em;
+      text-shadow: 0 0 15px cyan;
+      animation: glow 2s infinite alternate;
+    }
+    @keyframes glow {
+      from { text-shadow: 0 0 10px cyan; }
+      to { text-shadow: 0 0 25px #00ffff; }
+    }
+    section {
+      max-width: 700px;
+      margin: auto;
+      padding: 20px;
+      line-height: 1.7;
+      text-align: justify;
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 10px;
+      box-shadow: 0 0 15px #00ffff33;
+      margin-bottom: 40px;
+    }
+    footer {
+      text-align: center;
+      padding: 10px;
+      font-size: 0.9em;
+      opacity: 0.7;
+    }
+    .fade {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 1.2s ease;
+    }
+    .fade.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+<header>Sword Art Online:<br>Khởi điểm vô vọng cùng đồng đội</header>
+
+<section class="fade">
+  <h2>Chương 1 – Đăng nhập vào tuyệt vọng</h2>
+  <p>Ngày 6 tháng 11 năm 2022... Không ai có thể đăng xuất. Nếu chết trong game — bạn chết ngoài đời thật...</p>
+</section>
+
+<section class="fade">
+  <h2>Chương 2 – Khởi điểm vô vọng</h2>
+  <p>Chúng tôi lập một nhóm nhỏ — <b>Đồng Đội Ảo</b> — không phải để chiến thắng, mà để không chết cô đơn...</p>
+</section>
+
+<section class="fade">
+  <h2>Chương 3 – Ánh sáng trong màn đêm</h2>
+  <p>Toru bị thương nặng, nhưng chúng tôi không bỏ cuộc. Và khi boss ngã xuống, chúng tôi hiểu — hy vọng không bao giờ là ảo.</p>
+</section>
+
+<footer>© 2025 – Fanmade by Bang Nguyen</footer>
+
+<script>
+  const sections = document.querySelectorAll('.fade');
+  window.addEventListener('scroll', () => {
+    const triggerBottom = window.innerHeight * 0.9;
+    sections.forEach(sec => {
+      const top = sec.getBoundingClientRect().top;
+      if (top < triggerBottom) sec.classList.add('visible');
+    });
+  });
+</script>
+
+</body>
+</html>

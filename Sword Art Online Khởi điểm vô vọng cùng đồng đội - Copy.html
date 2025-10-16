@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Sword Art Online: Khởi điểm vô vọng cùng đồng đội</title>
+<style>
+  /* Cài đặt nền và font */
+  body {
+    margin: 0;
+    background: radial-gradient(circle, #0a0a0f, #000);
+    color: #00ffcc;
+    font-family: 'Courier New', monospace;
+    overflow: hidden;
+  }
+
+  /* Hiệu ứng "Link Start" */
+  #linkStart {
+    position: fixed;
+    inset: 0;
+    background: black;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    color: cyan;
+    font-size: 3em;
+    letter-spacing: 3px;
+    text-shadow: 0 0 15px #00ffff;
+    animation: pulse 1.5s infinite alternate;
+    z-index: 10;
+    cursor: pointer;
+  }
+
+  @keyframes pulse {
+    from { opacity: 0.6; }
+    to { opacity: 1; }
+  }
+
+  /* Phần nội dung */
+  header {
+    text-align: center;
+    padding: 40px;
+    font-size: 1.8em;
+    text-shadow: 0 0 15px cyan;
+    animation: glow 2s infinite alternate;
+  }
+
+  @keyframes glow {
+    from { text-shadow: 0 0 10px cyan; }
+    to { text-shadow: 0 0 25px #00ffff; }
+  }
+
+  section {
+    max-width: 700px;
+    margin: auto;
+    padding: 20px;
+    line-height: 1.7;
+    text-align: justify;
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 10px;
+    box-shadow: 0 0 15px #00ffff33;
+    margin-bottom: 40px;
+  }
+
+  footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 0.9em;
+    opacity: 0.7;
+  }
+
+  /* Hiệu ứng hiện dần */
+  .fade {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 1.5s ease;
+  }
+
+  .fade.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Ẩn nội dung ban đầu */
+  #content {
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- Màn hình "Link Start" -->
+<div id="linkStart">
+  LINK<br>START
+</div>
+
+<!-- Nhạc nền -->
+<audio id="bgm" loop>
+  <source src="https://files.catbox.moe/5r40yb.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Nội dung chính -->
+<div id="content">
+  <header>Sword Art Online:<br>Khởi điểm vô vọng cùng đồng đội</header>
+
+  <section class="fade">
+    <h2>Chương 1 – Đăng nhập vào tuyệt vọng</h2>
+    <p>Ngày 6 tháng 11 năm 2022... Không ai có thể đăng xuất. Nếu chết trong game — bạn chết ngoài đời thật. Tôi — Kaito, chỉ có một thanh kiếm gỉ và vài người bạn: Rin, Toru và Arden. Chúng tôi chỉ muốn sống sót.</p>
+  </section>
+
+  <section class="fade">
+    <h2>Chương 2 – Khởi điểm vô vọng</h2>
+    <p>Bản đồ tầng 1 như thiên đường, nhưng là địa ngục ẩn dưới ánh sáng. Người chơi chết dần, niềm tin tan vỡ. Chúng tôi lập nhóm <b>Đồng Đội Ảo</b> — không để chiến thắng, mà để không chết cô đơn.</p>
+  </section>
+
+  <section class="fade">
+    <h2>Chương 3 – Ánh sáng trong màn đêm</h2>
+    <p>Toru bị thương nặng, nhưng chúng tôi không bỏ cuộc. Khi boss ngã xuống, tôi nhận ra: Hy vọng không bao giờ là ảo.</p>
+  </section>
+
+  <footer>© 2025 – Fanmade by Bang Nguyen</footer>
+</div>
+
+<script>
+  const linkScreen = document.getElementById('linkStart');
+  const bgm = document.getElementById('bgm');
+  const content = document.getElementById('content');
+  const sections = document.querySelectorAll('.fade');
+
+  // Khi người dùng click vào "Link Start"
+  linkScreen.addEventListener('click', () => {
+    linkScreen.style.transition = "opacity 2s ease";
+    linkScreen.style.opacity = 0;
+    setTimeout(() => {
+      linkScreen.remove();
+      bgm.play();
+      content.style.display = "block";
+      document.body.style.overflowY = "auto";
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 2000);
+  });
+
+  // Hiệu ứng cuộn hiện dần
+  window.addEventListener('scroll', () => {
+    const triggerBottom = window.innerHeight * 0.9;
+    sections.forEach(sec => {
+      const top = sec.getBoundingClientRect().top;
+      if (top < triggerBottom) sec.classList.add('visible');
+    });
+  });
+</script>
+
+</body>
+</html>

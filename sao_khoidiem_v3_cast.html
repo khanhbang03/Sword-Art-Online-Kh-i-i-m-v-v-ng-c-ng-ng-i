@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Sword Art Online — Khởi điểm vô vọng cùng đồng đội (HUD 3.0) — Cast</title>
+<style>
+  :root{
+    --cyan:#00ffd1; --teal:#00ccff; --bg:#020212; --glass:rgba(0,10,12,0.45);
+    --accent:#00ffe0; --danger:#ff4d4d; --font:"Courier New",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;font-family:var(--font);background:linear-gradient(180deg,#03030a,#000);color:var(--cyan);
+    overflow:hidden;
+  }
+
+  /* LINK START overlay */
+  #linkStart{position:fixed;inset:0;z-index:200;background:linear-gradient(180deg,#000,#020212);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;cursor:pointer}
+  #linkStart .title{font-size:3.2rem;letter-spacing:6px;text-shadow:0 0 18px var(--teal)}
+  #linkStart .pulse{width:160px;height:42px;border-radius:8px;border:1px solid rgba(0,255,255,0.12);display:flex;align-items:center;justify-content:center;animation:pulse 1.4s infinite}
+  @keyframes pulse{from{transform:scale(0.98)}to{transform:scale(1.02)}}
+
+  /* App area */
+  #app{position:relative;min-height:100vh;padding:28px 20px;padding-left:260px;overflow:auto;scroll-behavior:smooth}
+
+  /* Left HUD */
+  #leftHUD{position:fixed;left:16px;top:18px;width:240px;background:var(--glass);border-radius:12px;padding:14px;border:1px solid rgba(0,255,255,0.08);display:none;z-index:150;backdrop-filter:blur(6px)}
+  #playerName{font-weight:700;font-size:16px;margin-bottom:6px}
+  .meta{font-size:12px;color:#bfffe9;opacity:0.9}
+  #swordWrap{margin-top:12px;height:100px;display:flex;align-items:center;justify-content:center}
+
+  /* Simple sword */
+  .sword{width:20px;height:140px;position:relative;transform-style:preserve-3d;transform:rotateX(18deg) rotateY(-22deg)}
+  .blade{position:absolute;left:50%;transform:translateX(-50%);width:8px;height:110px;background:linear-gradient(#e6ffff,#c7ffff);border-radius:4px;box-shadow:0 0 14px rgba(0,255,255,0.25),inset 0 -8px 18px rgba(0,0,0,0.15);animation:bladeShimmer 2.4s linear infinite}
+  @keyframes bladeShimmer{0%{filter:brightness(.92)}50%{filter:brightness(1.15)}100%{filter:brightness(.92)}}
+  .guard{position:absolute;left:50%;transform:translateX(-50%);width:46px;height:14px;background:linear-gradient(#005766,#002b30);top:86px;border-radius:6px}
+  .hilt{position:absolute;left:50%;transform:translateX(-50%);top:100px;width:18px;height:36px;background:linear-gradient(#3b2b24,#151212);border-radius:4px}
+
+  .hpWrap{margin-top:10px}
+  .hpLabel{font-size:12px;color:#dffbf3}
+  .hpBar{width:100%;height:12px;background:#072226;border-radius:8px;margin-top:6px;border:1px solid rgba(0,255,255,0.08)}
+  .hpFill{height:100%;width:100%;background:linear-gradient(90deg,#00ff99,#00ccff);border-radius:8px;transition:width .45s ease-in-out}
+
+  /* Party list */
+  #party{margin-top:12px}
+  .member{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;background:rgba(0,0,0,0.06);margin-top:8px;cursor:pointer}
+  .avatar{width:34px;height:34px;border-radius:6px;background:linear-gradient(#002c2b,#00121a);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:var(--cyan);flex-shrink:0}
+  .mmeta{font-size:13px}
+  .mmeta .name{font-weight:700;color:var(--accent)}
+  .mmeta .status{font-size:12px;color:#bfffe9;opacity:0.85}
+
+  /* Quest Log (right) */
+  #questLog{position:fixed;right:18px;top:18px;width:280px;z-index:150;background:var(--glass);padding:12px;border-radius:12px;display:none;border:1px solid rgba(0,255,255,0.07);box-shadow:0 6px 30px rgba(0,0,0,0.6);color:#dffbf3;backdrop-filter:blur(6px)}
+  #questLog h3{margin:0 0 6px 0;font-size:15px}
+  .questItem{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;margin-top:8px;background:rgba(0,0,0,0.12)}
+  .questItem.complete{opacity:0.5;text-decoration:line-through;background:rgba(0,255,255,0.03)}
+  .qCheck{width:18px;height:18px;border-radius:4px;border:1px solid rgba(0,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer}
+  .qText{font-size:13px}
+
+  /* Story */
+  .story{max-width:780px;margin:40px auto 80px;padding-right:20px}
+  header.storyHeader{text-align:center;margin-bottom:20px;font-size:1.8rem;text-shadow:0 0 18px var(--teal)}
+  section.chapter{margin-bottom:36px;padding:20px;background:rgba(0,0,0,0.36);border-radius:10px;border:1px solid rgba(0,255,255,0.04)}
+  .chapter h2{margin-top:0;color:var(--accent)}
+  .chapter p{line-height:1.7;color:#bfffe9}
+
+  /* Dialogue */
+  #dialog{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;min-width:300px;max-width:680px;z-index:160;background:linear-gradient(180deg,rgba(0,0,0,0.75),rgba(0,0,0,0.5));border-radius:10px;padding:12px 14px;display:none;align-items:flex-start;gap:12px;border:1px solid rgba(0,255,255,0.08)}
+  #dialog .avatar{width:54px;height:54px;border-radius:8px;background:linear-gradient(#002c2b,#00121a);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;color:var(--cyan);flex-shrink:0}
+  #dialog .text .name{font-weight:700;color:var(--accent);margin-bottom:6px}
+  #dialog .text .line{color:#e7fff6}
+
+  /* damage pop */
+  #damage{position:fixed;right:120px;top:160px;font-size:20px;color:var(--danger);text-shadow:0 0 10px rgba(255,77,77,0.6);opacity:0;transform:translateY(-10px);transition:all .45s;z-index:220}
+  #damage.show{opacity:1;transform:translateY(0)}
+
+  /* footer */
+  footer.appFoot{opacity:0.7;text-align:center;margin-top:40px;color:#7fffe8;font-size:13px}
+
+  @media (max-width:900px){
+    #app{padding-left:20px}
+    #leftHUD{display:none}
+  }
+</style>
+</head>
+<body>
+
+  <!-- LINK START -->
+  <div id="linkStart" title="Click để LINK START">
+    <div class="title">LINK START</div>
+    <div class="pulse">NHẤP VÀO</div>
+  </div>
+
+  <!-- BGM -->
+  <audio id="bgm" loop>
+    <source src="https://files.catbox.moe/5r40yb.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Left HUD -->
+  <div id="leftHUD" aria-hidden="true">
+    <div id="playerName">Kaito <span style="font-size:12px;color:#b7fff0;opacity:0.9">— Lv.12</span></div>
+    <div class="meta">Class: Swordsman • Status: Alive</div>
+
+    <div id="swordWrap">
+      <div id="sword" class="sword" title="Thanh kiếm của Kaito">
+        <div class="blade"></div><div class="guard"></div><div class="hilt"></div>
+      </div>
+    </div>
+
+    <div class="hpWrap">
+      <div class="hpLabel">HP</div>
+      <div class="hpBar"><div id="hpFill" class="hpFill"></div></div>
+    </div>
+
+    <div id="party" aria-label="Danh sách đồng đội">
+      <!-- Members -->
+      <div class="member" data-id="hai">
+        <div class="avatar">H</div>
+        <div class="mmeta"><div class="name">Hải Nhạt Thóc</div><div class="status">Sát thương: 8 • Vui tính</div></div>
+      </div>
+
+      <div class="member" data-id="dung">
+        <div class="avatar">D</div>
+        <div class="mmeta"><div class="name">Dung Nhạt Ca</div><div class="status">Hỗ trợ • Giọng hát</div></div>
+      </div>
+
+      <div class="member" data-id="phuong">
+        <div class="avatar">P</div>
+        <div class="mmeta"><div class="name">Phương An Nhạt Ca</div><div class="status">Kiểm soát • Lý trí</div></div>
+      </div>
+
+      <div class="member" data-id="bill">
+        <div class="avatar">B</div>
+        <div class="mmeta"><div class="name">Bill G.</div><div class="status">NPC bí ẩn • Tư vấn</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quest Log -->
+  <div id="questLog">
+    <h3>Quest Log</h3>
+    <div id="quests"></div>
+  </div>
+
+  <!-- Damage -->
+  <div id="damage">-10 HP</div>
+
+  <!-- Dialogue box -->
+  <div id="dialog" role="dialog" aria-live="polite">
+    <div class="avatar" id="dlgAvatar">R</div>
+    <div class="text">
+      <div class="name" id="dlgName">Rin</div>
+      <div class="line" id="dlgText">...</div>
+    </div>
+  </div>
+
+  <!-- Main app -->
+  <div id="app" tabindex="0">
+    <div class="story">
+      <header class="storyHeader">Sword Art Online:<br>Khởi điểm vô vọng cùng đồng đội — Truyện</header>
+
+      <section id="ch1" class="chapter">
+        <h2>Chương 1 — Đăng nhập vào tuyệt vọng</h2>
+        <p>Ngày 6 tháng 11 năm 2022. 10.000 người đăng nhập vào Sword Art Online — MMORPG toàn thần kinh. Nhưng chỉ vài giờ, hệ thống khóa chặt; không thể đăng xuất. Nếu chết trong game, bạn chết ngoài đời thật. Tôi — Kaito — chỉ có một thanh kiếm gỉ và vài đồng đội: Hải Nhạt Thóc, Dung Nhạt Ca, Phương An Nhạt Ca và một NPC bí ẩn gọi là Bill G. Chúng tôi chỉ muốn sống sót.</p>
+      </section>
+
+      <section id="ch2" class="chapter">
+        <h2>Chương 2 — Khởi điểm vô vọng</h2>
+        <p>Bản đồ tầng 1 trông như thiên đường, nhưng là địa ngục. Người chơi chết dần. Niềm tin tan vỡ. Chúng tôi lập nhóm <strong>Đồng Đội Ảo</strong> — không để phá đảo, mà để không chết cô đơn. Hải trêu rằng Dung nên mở một buổi "nhạt ca" động viên, còn Phương âm thầm lên kế hoạch sửa kiếm.</p>
+      </section>
+
+      <section id="ch3" class="chapter">
+        <h2>Chương 3 — Ánh sáng trong màn đêm</h2>
+        <p>Toru bị thương nặng trong trận phụ. Không có item hồi sinh. Arden hét: “Không để ai chết ở đây!” Hải, Dung và Phương ngay lập tức hỗ trợ — Dung hát một giai điệu ngắn để nâng tinh thần, Phương đưa ý tưởng dùng dây buộc tạm để cầm máu. Bill G. xuất hiện trên radar với một gợi ý thầm lặng về vị trí thuốc cứu.</p>
+      </section>
+
+      <footer class="appFoot">© 2025 — Fanmade by Bang Nguyen — HUD 3.0 (Cast)</footer>
+    </div>
+  </div>
+
+<script>
+/* Data */
+const questsData = [
+  {id:'q1', text: 'Tìm kiếm đồng đội ở khu vực Spawn (Tầng 1)', done: false},
+  {id:'q2', text: 'Sửa thanh kiếm gỉ', done: false},
+  {id:'q3', text: 'Hồi sức Toru sau trận (Tầng 3)', done: false},
+];
+
+const dialogues = {
+  ch1:[
+    {name:'Kaito', avatar:'K', text:'Chúng ta vừa bị khóa. Không thể thoát... phải tìm nhau.'},
+    {name:'Hải Nhạt Thóc', avatar:'H', text:'Đừng lo, có tôi — ít nhất là để kể chuyện nhạt.'}
+  ],
+  ch2:[
+    {name:'Dung Nhạt Ca', avatar:'D', text:'Một bài nhạt ca sẽ vực dậy tinh thần — ai dám phản đối?'},
+    {name:'Phương An Nhạt Ca', avatar:'P', text:'Tập trung. Tôi có thể sửa vũ khí tạm thời.'}
+  ],
+  ch3:[
+    {name:'Arden', avatar:'A', text:'Giữ chặt! Mọi người—tập trung!'},
+    {name:'Bill G.', avatar:'B', text:'(một dấu nhấp — vị trí thuốc đã được phát hiện)'}
+  ]
+};
+
+/* Elements */
+const linkStart = document.getElementById('linkStart');
+const leftHUD = document.getElementById('leftHUD');
+const questLog = document.getElementById('questLog');
+const questsEl = document.getElementById('quests');
+const bgm = document.getElementById('bgm');
+const app = document.getElementById('app');
+const hpFill = document.getElementById('hpFill');
+const dialogBox = document.getElementById('dialog');
+const dlgName = document.getElementById('dlgName');
+const dlgText = document.getElementById('dlgText');
+const dlgAvatar = document.getElementById('dlgAvatar');
+const damagePop = document.getElementById('damage');
+const party = document.getElementById('party');
+
+/* Render quests */
+function renderQuests(){ questsEl.innerHTML=''; questsData.forEach(q=>{ const div=document.createElement('div'); div.className='questItem'+(q.done?' complete':'' ); div.dataset.id=q.id; div.innerHTML=`<div class="qCheck">${q.done?'✓':''}</div><div class="qText">${escapeHtml(q.text)}</div>`; div.querySelector('.qCheck').addEventListener('click',()=> toggleQuest(q.id)); questsEl.appendChild(div); }); }
+function toggleQuest(id){ const q=questsData.find(x=>x.id===id); if(!q) return; q.done=!q.done; renderQuests(); }
+function escapeHtml(s){ return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+
+/* Link Start behavior */
+linkStart.addEventListener('click', async ()=> {
+  linkStart.style.transition='opacity 1.0s ease'; linkStart.style.opacity=0;
+  await new Promise(r=>setTimeout(r,700));
+  linkStart.remove();
+  leftHUD.style.display='block';
+  questLog.style.display='block';
+  renderQuests();
+  try{ await bgm.play(); }catch(e){ console.log('Autoplay blocked'); }
+  document.body.style.overflow='hidden';
+  app.style.height='100vh'; app.style.overflow='auto'; app.focus();
+});
+
+/* Scroll HP logic */
+let lastHp = 100;
+app.addEventListener('scroll', ()=> {
+  const maxScroll = app.scrollHeight - app.clientHeight;
+  const sc = Math.max(0, Math.min(app.scrollTop, maxScroll));
+  const percent = 100 - Math.round((sc / Math.max(1, maxScroll)) * 65);
+  if(percent < lastHp) showDamage(lastHp - percent);
+  lastHp = percent;
+  hpFill.style.width = percent + '%';
+});
+
+/* Damage popup */
+function showDamage(amount){ damagePop.textContent = `-${Math.round(amount)} HP`; damagePop.classList.add('show'); setTimeout(()=> damagePop.classList.remove('show'),700); }
+
+/* Chapter dialogues with IntersectionObserver */
+const chapters = document.querySelectorAll('.chapter');
+const observer = new IntersectionObserver((entries)=> {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      const id = entry.target.id;
+      triggerDialogFor(id);
+      if(id==='ch1') markQuest('q1');
+      if(id==='ch2') markQuest('q2');
+      if(id==='ch3') markQuest('q3');
+    }
+  });
+}, {threshold:0.5});
+chapters.forEach(c=>observer.observe(c));
+
+let dialogTimer = null;
+function triggerDialogFor(chId){
+  const list = dialogues[chId];
+  if(!list || !list.length) return;
+  if(dialogTimer){ clearTimeout(dialogTimer); dialogTimer=null; }
+  let i=0;
+  function showNext(){
+    const d = list[i];
+    if(!d){ hideDialog(); return; }
+    dlgAvatar.textContent = d.avatar || d.name[0];
+    dlgName.textContent = d.name;
+    dlgText.textContent = d.text;
+    dialogBox.style.display = 'flex';
+    dialogTimer = setTimeout(()=> { i++; if(i>=list.length){ hideDialog(); clearTimeout(dialogTimer); dialogTimer=null; } else showNext(); }, 3000);
+  }
+  showNext();
+}
+function hideDialog(){ dialogBox.style.display = 'none'; }
+
+/* Mark quest */
+function markQuest(id){ const q = questsData.find(x=>x.id===id); if(!q || q.done) return; q.done=true; renderQuests(); }
+
+/* Click on party members to trigger dialog */
+party.querySelectorAll('.member').forEach(el=>{
+  el.addEventListener('click', ()=> {
+    const id = el.dataset.id;
+    if(id==='hai') quickDialog('Hải Nhạt Thóc', 'Hải', 'Ai cần một câu nhạt để giảm căng thẳng?');
+    if(id==='dung') quickDialog('Dung Nhạt Ca', 'D', 'Một điệu nhạt ca — cho tinh thần của đội!');
+    if(id==='phuong') quickDialog('Phương An Nhạt Ca', 'P', 'Tôi đã tính toán đường đi an toàn. Theo tôi.');
+    if(id==='bill') quickDialog('Bill G.', 'B', '(Bill G. cười — chỉ đường trên bản đồ)');
+  });
+});
+
+function quickDialog(name, avatar, text){
+  dlgAvatar.textContent = avatar;
+  dlgName.textContent = name;
+  dlgText.textContent = text;
+  dialogBox.style.display = 'flex';
+  if(dialogTimer) clearTimeout(dialogTimer);
+  dialogTimer = setTimeout(()=> { hideDialog(); dialogTimer=null; }, 2800);
+}
+
+/* Keyboard mute */
+document.addEventListener('keydown', (e)=> {
+  if(e.key.toLowerCase() === 'm'){ if(bgm.paused) bgm.play().catch(()=>{}); else bgm.pause(); }
+});
+
+/* initial render */
+renderQuests();
+</script>
+</body>
+</html>

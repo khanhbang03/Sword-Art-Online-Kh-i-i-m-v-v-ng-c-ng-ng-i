@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Sword Art Online — Khởi điểm vô vọng cùng đồng đội (HUD 3.0)</title>
+<style>
+  /* ========== Tổng quan ========== */
+  :root{
+    --cyan: #00ffd1;
+    --teal: #00ccff;
+    --bg1: #05060a;
+    --glass: rgba(0,10,12,0.45);
+    --accent: #00ffe0;
+    --danger: #ff4d4d;
+    --font: "Courier New", monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:var(--font);
+    background:
+      radial-gradient(circle at 10% 10%, rgba(0,255,255,0.02) 0%, transparent 20%),
+      linear-gradient(180deg,#03030a 0%, #000 100%);
+    color:var(--cyan);
+    overflow:hidden;
+  }
+
+  /* ========== LINK START overlay ========== */
+  #linkStart {
+    position:fixed; inset:0;
+    z-index:200;
+    background:linear-gradient(180deg,#000,#020212);
+    display:flex;align-items:center;justify-content:center;flex-direction:column;
+    text-align:center;gap:18px;
+    cursor:pointer;
+  }
+  #linkStart .title{
+    font-size:3.4rem;
+    letter-spacing:6px;
+    text-shadow:0 0 18px var(--teal);
+  }
+  #linkStart .sub{
+    font-size:1rem;
+    opacity:0.8;
+  }
+  #linkStart .pulse{
+    width:180px;height:44px;border-radius:8px;
+    border:1px solid rgba(0,255,255,0.12);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 30px rgba(0,255,255,0.06);
+    animation:pulse 1.4s infinite alternate;
+  }
+  @keyframes pulse {from{transform:scale(0.98)}to{transform:scale(1.02)}}
+
+  /* ========== Main content wrapper ========== */
+  #app {
+    position:relative;
+    min-height:100vh;
+    padding:32px 24px;
+    padding-left:260px; /* reserve space for HUD left */
+    overflow:auto;
+    scroll-behavior:smooth;
+  }
+
+  /* ========== HUD left (player info & sword) ========== */
+  #leftHUD{
+    position:fixed;
+    left:16px; top:18px;
+    width:220px;
+    background:var(--glass);
+    border:1px solid rgba(0,255,255,0.08);
+    padding:14px;border-radius:12px;
+    z-index:150;
+    box-shadow:0 6px 30px rgba(0,0,0,0.6);
+    display:none; /* enabled after link start */
+    backdrop-filter: blur(6px);
+  }
+  #playerName{font-weight:700;font-size:16px; margin-bottom:6px;}
+  .meta{font-size:12px; color: #bfffe9; opacity:0.9}
+
+  /* Sword container */
+  #swordWrap{
+    margin-top:12px;
+    height:110px; display:flex;align-items:center;justify-content:center;
+  }
+  /* simple CSS 3D-like sword */
+  .sword {
+    width:20px;height:140px; position:relative; transform-style:preserve-3d;
+    transform: rotateX(18deg) rotateY(-22deg);
+    transition:transform 0.6s cubic-bezier(.2,.9,.3,1);
+  }
+  .sword:hover{ transform: rotateX(30deg) rotateY(10deg) translateY(-6px) scale(1.02); }
+
+  .blade{
+    position:absolute; left:50%; transform:translateX(-50%);
+    width:8px; height:110px; background:linear-gradient(#e6ffff,#c7ffff);
+    border-radius:4px; box-shadow:0 0 14px rgba(0,255,255,0.25), inset 0 -8px 18px rgba(0,0,0,0.15);
+    transform-origin:center top;
+    animation:bladeShimmer 2.4s linear infinite;
+  }
+  @keyframes bladeShimmer {
+    0%{filter:brightness(0.92)}
+    50%{filter:brightness(1.15)}
+    100%{filter:brightness(0.92)}
+  }
+  .guard{
+    position:absolute; left:50%; transform:translateX(-50%);
+    width:46px;height:14px; background:linear-gradient(#005766,#002b30);
+    top:86px;border-radius:6px; box-shadow:0 6px 14px rgba(0,0,0,0.6);
+  }
+  .hilt{
+    position:absolute; left:50%; transform:translateX(-50%);
+    top:100px; width:18px;height:36px; background:linear-gradient(#3b2b24,#151212);
+    border-radius:4px; box-shadow: inset 0 -6px 10px rgba(0,0,0,0.4);
+  }
+  /* sword spin small animation when entering */
+  .spin { animation:spinSword 1.6s ease-in-out; }
+  @keyframes spinSword {
+    0%{transform: rotateX(12deg) rotateY(-90deg) translateY(-40px) scale(0.85)}
+    60%{transform: rotateX(20deg) rotateY(10deg) translateY(6px) scale(1.03)}
+    100%{transform: rotateX(18deg) rotateY(-22deg) translateY(0) scale(1)}
+  }
+
+  /* HP bar inside left HUD */
+  .hpWrap{margin-top:10px}
+  .hpLabel{font-size:12px;color:#dffbf3}
+  .hpBar{width:100%; height:12px;background:#072226;border-radius:8px;margin-top:6px;border:1px solid rgba(0,255,255,0.08)}
+  .hpFill{height:100%; width:100%; background:linear-gradient(90deg,#00ff99,#00ccff); border-radius:8px; transition:width .45s ease-in-out}
+
+  /* ========== Quest log (right) ========== */
+  #questLog {
+    position:fixed; right:18px; top:18px; width:280px; z-index:150;
+    background:var(--glass); padding:12px;border-radius:12px; display:none;
+    border:1px solid rgba(0,255,255,0.07); box-shadow:0 6px 30px rgba(0,0,0,0.6);
+    color:#dffbf3; backdrop-filter: blur(6px);
+  }
+  #questLog h3{margin:0 0 6px 0; font-size:15px}
+  .questItem{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;margin-top:8px;background:rgba(0,0,0,0.12)}
+  .questItem.complete{opacity:0.5;text-decoration:line-through;background:rgba(0,255,255,0.03)}
+  .qCheck{width:18px;height:18px;border-radius:4px;border:1px solid rgba(0,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer}
+  .qText{font-size:13px}
+
+  /* ========== Main story container ========== */
+  .story {
+    max-width:780px;margin:40px auto 80px; padding-right:20px;
+  }
+  header.storyHeader{
+    text-align:center;margin-bottom:20px;
+    font-size:1.8rem; text-shadow:0 0 18px var(--teal);
+  }
+  section.chapter{
+    margin-bottom:36px;padding:20px;background:rgba(0,0,0,0.36);
+    border-radius:10px;border:1px solid rgba(0,255,255,0.04);
+  }
+  .chapter h2{margin-top:0;color:var(--accent)}
+  .chapter p{line-height:1.7;color:#bfffe9}
+
+  /* ========== Dialogue box ========== */
+  #dialog {
+    position:fixed; left:50%; transform:translateX(-50%);
+    bottom:24px; min-width:300px; max-width:680px; z-index:160;
+    background:linear-gradient(180deg, rgba(0,0,0,0.7), rgba(0,0,0,0.5));
+    border-radius:10px; padding:12px 14px; display:none; align-items:flex-start;
+    gap:12px; border:1px solid rgba(0,255,255,0.08);
+  }
+  #dialog .avatar{
+    width:54px;height:54px;border-radius:8px;background:linear-gradient(#002c2b,#00121a);
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;color:var(--cyan);
+    flex-shrink:0;
+  }
+  #dialog .text{flex:1}
+  #dialog .text .name{font-weight:700; color:var(--accent); margin-bottom:6px}
+  #dialog .text .line{color:#e7fff6}
+
+  /* damage pop (small) */
+  #damage {
+    position:fixed; right:120px; top:160px; font-size:20px; color:var(--danger);
+    text-shadow:0 0 10px rgba(255,77,77,0.6); opacity:0; transform:translateY(-10px); transition:all .45s;
+    z-index:220;
+  }
+  #damage.show{opacity:1; transform:translateY(0);}
+
+  /* footer */
+  footer.appFoot{opacity:0.7;text-align:center;margin-top:40px;color:#7fffe8;font-size:13px}
+
+  /* small responsiveness */
+  @media (max-width:900px){
+    #app{padding-left:20px}
+    #leftHUD{display:none}
+  }
+</style>
+</head>
+<body>
+
+  <!-- LINK START overlay -->
+  <div id="linkStart" title="Click để LINK START">
+    <div class="title">LINK START</div>
+    <div class="sub">Click để khởi động | Sword Art Online — Fanmade</div>
+    <div class="pulse">NHẤP VÀO</div>
+  </div>
+
+  <!-- Background BGM -->
+  <audio id="bgm" loop>
+    <!-- Nếu link này bị chết, bạn có thể thay bằng file local: <source src="bgm.mp3" type="audio/mpeg"> -->
+    <source src="https://files.catbox.moe/5r40yb.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Left HUD (player + sword + HP) -->
+  <div id="leftHUD" aria-hidden="true">
+    <div id="playerName">Kaito <span style="font-size:12px;color:#b7fff0;opacity:0.9">— Lv.12</span></div>
+    <div class="meta">Class: Swordsman • Status: Alive</div>
+
+    <div id="swordWrap">
+      <div id="sword" class="sword">
+        <div class="blade"></div>
+        <div class="guard"></div>
+        <div class="hilt"></div>
+      </div>
+    </div>
+
+    <div class="hpWrap">
+      <div class="hpLabel">HP</div>
+      <div class="hpBar"><div id="hpFill" class="hpFill"></div></div>
+    </div>
+  </div>
+
+  <!-- Quest Log -->
+  <div id="questLog">
+    <h3>Quest Log</h3>
+    <div id="quests">
+      <!-- Items populated by JS -->
+    </div>
+  </div>
+
+  <!-- Damage pop -->
+  <div id="damage">-10 HP</div>
+
+  <!-- Dialogue box -->
+  <div id="dialog" role="dialog" aria-live="polite">
+    <div class="avatar" id="avatar">R</div>
+    <div class="text">
+      <div class="name" id="dlgName">Rin</div>
+      <div class="line" id="dlgText">...</div>
+    </div>
+  </div>
+
+  <!-- Main app content (scrollable) -->
+  <div id="app" tabindex="0">
+    <div class="story">
+      <header class="storyHeader">Sword Art Online:<br>Khởi điểm vô vọng cùng đồng đội — Truyện</header>
+
+      <section id="ch1" class="chapter">
+        <h2>Chương 1 — Đăng nhập vào tuyệt vọng</h2>
+        <p>Ngày 6 tháng 11 năm 2022. 10.000 người đăng nhập vào Sword Art Online — MMORPG toàn thần kinh. Nhưng chỉ vài giờ, hệ thống khóa chặt; không thể đăng xuất. Nếu chết trong game, bạn chết ngoài đời thật. Tôi — Kaito — chỉ có một thanh kiếm gỉ và vài đồng đội: Rin, Toru và Arden. Chúng tôi chỉ muốn sống sót.</p>
+      </section>
+
+      <section id="ch2" class="chapter">
+        <h2>Chương 2 — Khởi điểm vô vọng</h2>
+        <p>Bản đồ tầng 1 trông như thiên đường, nhưng là địa ngục. Người chơi chết dần. Niềm tin tan vỡ. Chúng tôi lập nhóm <strong>Đồng Đội Ảo</strong> — không để phá đảo, mà để không chết cô đơn.</p>
+      </section>
+
+      <section id="ch3" class="chapter">
+        <h2>Chương 3 — Ánh sáng trong màn đêm</h2>
+        <p>Toru bị thương nặng trong trận phụ. Không có item hồi sinh. Arden hét: “Không để ai chết ở đây!” Chúng tôi hợp lực — lần đầu phối hợp hoàn hảo. Boss gục. Toru sống. Trong khoảnh khắc ấy, tôi hiểu: hy vọng không bao giờ là ảo.</p>
+      </section>
+
+      <footer class="appFoot">© 2025 — Fanmade by Bang Nguyen — HUD 3.0</footer>
+    </div>
+  </div>
+
+<script>
+/* ================= INIT DATA ================= */
+const questsData = [
+  {id:'q1', text: 'Tìm kiếm đồng đội ở khu vực Spawn (Tầng 1)', done: false},
+  {id:'q2', text: 'Sửa thanh kiếm gỉ', done: false},
+  {id:'q3', text: 'Hồi sức Toru sau trận (tầng 3)', done: false},
+];
+
+const dialogues = {
+  ch1: [
+    {name:'Kaito', avatar:'K', text:'Chúng ta vừa bị khóa. Không thể thoát... phải tìm nhau.'}
+  ],
+  ch2: [
+    {name:'Rin', avatar:'R', text:'Nếu tất cả đều sợ, hãy sợ cùng nhau.'},
+    {name:'Toru', avatar:'T', text:'Mình vẫn tin sẽ có cách... chúng ta không đơn độc.'}
+  ],
+  ch3: [
+    {name:'Arden', avatar:'A', text:'Giữ chặt! Mọi người—tập trung!' },
+    {name:'Kaito', avatar:'K', text:'Chúng ta đã cứu Toru. Mình cảm thấy... ấm hơn.'}
+  ]
+};
+
+/* ========== Elements ========== */
+const linkStart = document.getElementById('linkStart');
+const leftHUD = document.getElementById('leftHUD');
+const questLog = document.getElementById('questLog');
+const questsEl = document.getElementById('quests');
+const bgm = document.getElementById('bgm');
+const app = document.getElementById('app');
+const hpFill = document.getElementById('hpFill');
+const swordEl = document.getElementById('sword');
+const dialogBox = document.getElementById('dialog');
+const dlgName = document.getElementById('dlgName');
+const dlgText = document.getElementById('dlgText');
+const avatarEl = document.getElementById('avatar');
+const damagePop = document.getElementById('damage');
+
+/* ====== helper: create quest DOM ====== */
+function renderQuests(){
+  questsEl.innerHTML = '';
+  questsData.forEach(q=>{
+    const div = document.createElement('div');
+    div.className = 'questItem' + (q.done ? ' complete' : '');
+    div.dataset.id = q.id;
+    div.innerHTML = `
+      <div class="qCheck">${q.done ? '✓' : ''}</div>
+      <div class="qText">${escapeHtml(q.text)}</div>
+    `;
+    div.querySelector('.qCheck').addEventListener('click', ()=> toggleQuest(q.id));
+    questsEl.appendChild(div);
+  });
+}
+
+/* toggle quest completion */
+function toggleQuest(id){
+  const q = questsData.find(x=>x.id===id);
+  if(!q) return;
+  q.done = !q.done;
+  renderQuests();
+}
+
+/* simple escape to avoid injection if you paste text */
+function escapeHtml(s){ return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+
+/* ========== Link Start behavior ========== */
+linkStart.addEventListener('click', async () => {
+  // visual
+  linkStart.style.transition = 'opacity 1.2s ease';
+  linkStart.style.opacity = 0;
+  // spin sword entry
+  swordEl.classList.add('spin');
+  await new Promise(r=>setTimeout(r,900));
+  linkStart.remove();
+
+  // enable HUD + quests + bgm (try-catch for autoplay policies)
+  leftHUD.style.display = 'block';
+  questLog.style.display = 'block';
+  renderQuests();
+
+  try { await bgm.play(); } catch(e){ console.log('Autoplay blocked — user interaction required to start audio'); }
+
+  // allow page scrolling
+  document.body.style.overflow = 'hidden';
+  app.style.height = '100vh';
+  app.style.overflow = 'auto';
+  app.focus();
+
+  // small entry show of sword
+  setTimeout(()=> swordEl.classList.remove('spin'), 1600);
+});
+
+/* ========== HP behavior on scroll ========== */
+let lastHp = 100;
+app.addEventListener('scroll', () => {
+  // HP drops mildly per scroll to simulate 'risk'
+  const maxScroll = app.scrollHeight - app.clientHeight;
+  const sc = Math.max(0, Math.min(app.scrollTop, maxScroll));
+  const percent = 100 - Math.round((sc / Math.max(1, maxScroll)) * 65); // min 35% at bottom
+  if (percent < lastHp) {
+    showDamage(lastHp - percent);
+  }
+  lastHp = percent;
+  hpFill.style.width = percent + '%';
+});
+
+/* show damage popup */
+function showDamage(amount){
+  damagePop.textContent = `-${Math.round(amount)} HP`;
+  damagePop.classList.add('show');
+  setTimeout(()=> damagePop.classList.remove('show'), 700);
+}
+
+/* ========== Dialogue triggers when chapters enter view ========== */
+const chapters = document.querySelectorAll('.chapter');
+const chapterMap = {};
+chapters.forEach(c => chapterMap[c.id] = c);
+
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      const id = entry.target.id;
+      triggerDialogFor(id);
+      // update quest progression automatically for demo:
+      if(id === 'ch1') markQuest('q1'); // found spawn
+      if(id === 'ch2') markQuest('q2'); // fix sword
+      if(id === 'ch3') markQuest('q3'); // heal Toru
+    }
+  });
+}, {threshold:0.55});
+
+chapters.forEach(c=> observer.observe(c));
+
+/* show dialogues sequentially for chapter */
+let dialogTimer = null;
+function triggerDialogFor(chId){
+  const list = dialogues[chId];
+  if(!list || !list.length) return;
+  // clear any existing timers
+  if(dialogTimer) { clearTimeout(dialogTimer); dialogTimer = null; }
+  let i = 0;
+  function showNext(){
+    const d = list[i];
+    if(!d) { hideDialog(); return; }
+    avatarEl.textContent = d.avatar || d.name[0];
+    dlgName.textContent = d.name;
+    dlgText.textContent = d.text;
+    dialogBox.style.display = 'flex';
+    // auto-hide after 3s per dialogue
+    dialogTimer = setTimeout(()=> {
+      i++;
+      if(i >= list.length){ hideDialog(); clearTimeout(dialogTimer); dialogTimer = null; }
+      else showNext();
+    }, 3000);
+  }
+  showNext();
+}
+function hideDialog(){
+  dialogBox.style.display = 'none';
+}
+
+/* mark quest complete (animate) */
+function markQuest(id){
+  const q = questsData.find(x=>x.id===id);
+  if(!q || q.done) return;
+  q.done = true;
+  renderQuests();
+}
+
+/* ========== small UX: keyboard to toggle audio ========== */
+document.addEventListener('keydown', (e)=>{
+  if(e.key.toLowerCase() === 'm'){ // m = mute/unmute
+    if(bgm.paused) bgm.play().catch(()=>{});
+    else bgm.pause();
+  }
+});
+
+/* ========== init: pre-render quest placeholders but hidden until link start ====== */
+renderQuests();
+
+/* Accessibility: focus outlines */
+document.addEventListener('focusin', (e)=> {
+  e.target.style.outline = '2px dashed rgba(0,255,255,0.12)';
+});
+document.addEventListener('focusout', (e)=> {
+  e.target.style.outline = 'none';
+});
+
+/* optional: click on sword does minor HP heal (demo) */
+swordEl.addEventListener('click', ()=>{
+  lastHp = Math.min(100, lastHp + 6);
+  hpFill.style.width = lastHp + '%';
+  // small "heal" dialog
+  avatarEl.textContent = 'K'; dlgName.textContent = 'Kaito'; dlgText.textContent = 'Sửa kiếm xong — hồi chút HP.';
+  dialogBox.style.display = 'flex';
+  setTimeout(()=> hideDialog(), 1800);
+});
+
+/* End of script */
+</script>
+</body>
+</html>
